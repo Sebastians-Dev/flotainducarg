@@ -34,3 +34,4 @@ use the editor.
 - Assignment inserts update the vehicle odometer in the same database transaction, preventing partial saves and odometer regressions.
 - Completing service advances the next-service threshold by the configured interval without resetting the lifetime odometer.
 - Fleet pages expose a sign-in CTA when signed out and fetch browser-side through Query after session verification; private data never participates in public SSR.
+- Route completion uses an owner-scoped, idempotent database function that sets only the completion timestamp, preserving historical snapshots.

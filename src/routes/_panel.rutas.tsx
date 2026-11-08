@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { vehiclesQuery, assignmentsQuery } from "@/lib/fleet-queries";
+import { vehiclesQuery, assignmentsQuery, finishRoute } from "@/lib/fleet-queries";
 import { kmText, maintenanceDue, validateOdometer, vehicleActive } from "@/lib/fleet";
 
 export const Route = createFileRoute("/_panel/rutas")({
@@ -42,6 +43,14 @@ function Rutas() {
   const selected = vehicles.find((x) => x.id === v);
   const active = vehicles.filter((x) => vehicleActive(x, format(new Date(), "yyyy-MM-dd")));
   const valid = !!c && !!r && !!selected && active.some((x) => x.id === v) && km !== "" && validateOdometer(Number(km), selected.mileage);
+  const finish = useMutation({
+    mutationFn: finishRoute,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: assignmentsQuery.queryKey });
+      toast.success("El vehículo terminó la ruta");
+    },
+    onError: () => toast.error("No se pudo terminar la ruta. Intente nuevamente."),
+  });
   const assign = useMutation({
     mutationFn: async () => {
       if (!selected || !valid) throw new Error("Datos inválidos");
@@ -70,9 +79,9 @@ function Rutas() {
       </div>
       <Button size="lg" className="w-full" disabled={!valid || assign.isPending} onClick={() => assign.mutate()}>{assign.isPending ? "Guardando…" : "Asignar Ruta"}</Button>
     </section>
-    <section className="space-y-3"><h2 className="text-lg font-semibold">Rutas asignadas</h2><div className="overflow-x-auto rounded-md border bg-card"><Table><TableHeader><TableRow><TableHead>Conductor</TableHead><TableHead>Vehículo</TableHead><TableHead>Ruta</TableHead><TableHead>Kilometraje registrado</TableHead><TableHead>Fecha</TableHead></TableRow></TableHeader><TableBody>
-      {list.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">No hay rutas asignadas.</TableCell></TableRow>}
-      {list.map((a) => <TableRow key={a.id}><TableCell className="font-medium">{a.driver}</TableCell><TableCell className="font-mono font-semibold">{a.plate}</TableCell><TableCell>{a.route}</TableCell><TableCell>{kmText(a.mileage)}</TableCell><TableCell>{format(new Date(a.assigned_at), "dd/MM/yyyy HH:mm")}</TableCell></TableRow>)}
+    <section className="space-y-3"><h2 className="text-lg font-semibold">Rutas asignadas</h2><div className="overflow-x-auto rounded-md border bg-card"><Table><TableHeader><TableRow><TableHead>Conductor</TableHead><TableHead>Vehículo</TableHead><TableHead>Ruta</TableHead><TableHead>Kilometraje registrado</TableHead><TableHead>Fecha</TableHead><TableHead>Estado</TableHead><TableHead className="text-right">Acciones</TableHead></TableRow></TableHeader><TableBody>
+      {list.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">No hay rutas asignadas.</TableCell></TableRow>}
+      {list.map((a) => <TableRow key={a.id}><TableCell className="font-medium">{a.driver}</TableCell><TableCell className="whitespace-nowrap font-mono font-semibold">{a.plate}</TableCell><TableCell>{a.route}</TableCell><TableCell>{kmText(a.mileage)}</TableCell><TableCell>{format(new Date(a.assigned_at), "dd/MM/yyyy HH:mm")}</TableCell><TableCell>{a.completed_at ? <div className="space-y-1"><Badge variant="success">Terminada</Badge><p className="text-xs text-muted-foreground">{format(new Date(a.completed_at), "dd/MM/yyyy HH:mm")}</p></div> : <Badge variant="outline">En curso</Badge>}</TableCell><TableCell className="text-right">{!a.completed_at && <Button size="sm" disabled={finish.isPending} onClick={() => finish.mutate(a.id)}><CheckCircle2 />{finish.isPending && finish.variables === a.id ? "Terminando…" : "Terminar ruta"}</Button>}</TableCell></TableRow>)}
     </TableBody></Table></div></section>
   </div>;
 }

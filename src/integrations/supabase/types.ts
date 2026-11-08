@@ -17,6 +17,7 @@ export type Database = {
       fleet_assignments: {
         Row: {
           assigned_at: string
+          completed_at: string | null
           driver: string
           id: string
           mileage: number
@@ -27,6 +28,7 @@ export type Database = {
         }
         Insert: {
           assigned_at?: string
+          completed_at?: string | null
           driver: string
           id?: string
           mileage: number
@@ -37,6 +39,7 @@ export type Database = {
         }
         Update: {
           assigned_at?: string
+          completed_at?: string | null
           driver?: string
           id?: string
           mileage?: number
@@ -90,6 +93,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      complete_fleet_route: { Args: { assignment_id: string }; Returns: string }
       complete_vehicle_maintenance: {
         Args: { vehicle_id: string }
         Returns: undefined
