@@ -10,33 +10,83 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PanelRouteImport } from './routes/_panel'
+import { Route as PanelConductoresRouteImport } from './routes/_panel.conductores'
+import { Route as PanelDashboardRouteImport } from './routes/_panel.dashboard'
+import { Route as PanelRutasRouteImport } from './routes/_panel.rutas'
+import { Route as PanelVehiculosRouteImport } from './routes/_panel.vehiculos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PanelRoute = PanelRouteImport.update({
+  id: '/_panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PanelConductoresRoute = PanelConductoresRouteImport.update({
+  id: '/conductores',
+  path: '/conductores',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelDashboardRoute = PanelDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelRutasRoute = PanelRutasRouteImport.update({
+  id: '/rutas',
+  path: '/rutas',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelVehiculosRoute = PanelVehiculosRouteImport.update({
+  id: '/vehiculos',
+  path: '/vehiculos',
+  getParentRoute: () => PanelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/conductores': typeof PanelConductoresRoute
+  '/dashboard': typeof PanelDashboardRoute
+  '/rutas': typeof PanelRutasRoute
+  '/vehiculos': typeof PanelVehiculosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/conductores': typeof PanelConductoresRoute
+  '/dashboard': typeof PanelDashboardRoute
+  '/rutas': typeof PanelRutasRoute
+  '/vehiculos': typeof PanelVehiculosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_panel': typeof PanelRouteWithChildren
+  '/_panel/conductores': typeof PanelConductoresRoute
+  '/_panel/dashboard': typeof PanelDashboardRoute
+  '/_panel/rutas': typeof PanelRutasRoute
+  '/_panel/vehiculos': typeof PanelVehiculosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/conductores' | '/dashboard' | '/rutas' | '/vehiculos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/conductores' | '/dashboard' | '/rutas' | '/vehiculos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_panel'
+    | '/_panel/conductores'
+    | '/_panel/dashboard'
+    | '/_panel/rutas'
+    | '/_panel/vehiculos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PanelRoute: typeof PanelRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +98,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_panel': {
+      id: '/_panel'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_panel/conductores': {
+      id: '/_panel/conductores'
+      path: '/conductores'
+      fullPath: '/conductores'
+      preLoaderRoute: typeof PanelConductoresRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/dashboard': {
+      id: '/_panel/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof PanelDashboardRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/rutas': {
+      id: '/_panel/rutas'
+      path: '/rutas'
+      fullPath: '/rutas'
+      preLoaderRoute: typeof PanelRutasRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/vehiculos': {
+      id: '/_panel/vehiculos'
+      path: '/vehiculos'
+      fullPath: '/vehiculos'
+      preLoaderRoute: typeof PanelVehiculosRouteImport
+      parentRoute: typeof PanelRoute
+    }
   }
 }
 
+interface PanelRouteChildren {
+  PanelConductoresRoute: typeof PanelConductoresRoute
+  PanelDashboardRoute: typeof PanelDashboardRoute
+  PanelRutasRoute: typeof PanelRutasRoute
+  PanelVehiculosRoute: typeof PanelVehiculosRoute
+}
+
+const PanelRouteChildren: PanelRouteChildren = {
+  PanelConductoresRoute: PanelConductoresRoute,
+  PanelDashboardRoute: PanelDashboardRoute,
+  PanelRutasRoute: PanelRutasRoute,
+  PanelVehiculosRoute: PanelVehiculosRoute,
+}
+
+const PanelRouteWithChildren = PanelRoute._addFileChildren(PanelRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PanelRoute: PanelRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
