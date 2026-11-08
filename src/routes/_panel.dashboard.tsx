@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 export const Route = createFileRoute("/_panel/dashboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Panel — FlotaControl" },
       { name: "description", content: "Resumen general de la flota." },
       { property: "og:title", content: "Panel — FlotaControl" },

@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export const Route = createFileRoute("/_panel/conductores")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Conductores — FlotaControl" },
       { name: "description", content: "Registro y gestión de conductores." },
       { property: "og:title", content: "Conductores — FlotaControl" },

@@ -1,4 +1,7 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { LayoutDashboard, LogOut, Route as RouteIcon, Truck, Users } from "lucide-react";
 
 export const Route = createFileRoute("/_panel")({ component: PanelLayout });
@@ -11,13 +14,19 @@ const links = [
 ] as const;
 
 function PanelLayout() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const signOut = async () => {
+    await queryClient.cancelQueries(); queryClient.clear();
+    await supabase.auth.signOut(); await navigate({ to: "/", replace: true });
+  };
   return (
-    <div className="flex min-h-screen w-full">
-      <aside className="flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground">
+    <div className="flex min-h-screen w-full flex-col md:flex-row">
+      <aside className="flex w-full shrink-0 flex-col md:w-64 bg-sidebar text-sidebar-foreground">
         <div className="flex items-center gap-2 px-6 py-6 font-display text-lg font-semibold text-sidebar-accent-foreground">
           <Truck className="h-6 w-6 text-sidebar-primary" /> FlotaControl
         </div>
-        <nav className="flex-1 space-y-1 px-3">
+        <nav className="flex flex-wrap gap-1 px-3 md:block md:flex-1 md:space-y-1">
           {links.map((l) => (
             <Link
               key={l.to}
@@ -30,15 +39,10 @@ function PanelLayout() {
           ))}
         </nav>
         <div className="border-t border-sidebar-border p-3">
-          <Link
-            to="/"
-            className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-sidebar-accent"
-          >
-            <LogOut className="h-4 w-4" /> Cerrar Sesión
-          </Link>
+          <Button variant="ghost" onClick={signOut} className="w-full justify-start text-destructive"><LogOut className="h-4 w-4" /> Cerrar Sesión</Button>
         </div>
       </aside>
-      <main className="flex-1 overflow-x-auto p-8">
+      <main className="min-w-0 flex-1 overflow-x-auto p-4 md:p-8">
         <Outlet />
       </main>
     </div>

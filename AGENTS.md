@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Fleet records
+- Fleet vehicles and immutable route odometer snapshots are user-owned Cloud records; RLS prevents cross-account access.
+- Assignment inserts update the vehicle odometer in the same database transaction, preventing partial saves and odometer regressions.
+- Completing service advances the next-service threshold by the configured interval without resetting the lifetime odometer.
+- Fleet pages expose a sign-in CTA when signed out and fetch browser-side through Query after session verification; private data never participates in public SSR.
