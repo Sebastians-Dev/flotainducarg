@@ -40,7 +40,7 @@ function Login() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="hidden flex-col justify-between bg-sidebar p-12 text-sidebar-foreground lg:flex">
         <div className="flex items-center gap-2 font-display text-lg font-semibold text-sidebar-accent-foreground">
-          <Truck className="h-6 w-6 text-sidebar-primary" /> FlotaControl
+          <Truck className="h-6 w-6 text-sidebar-primary" /> Flota Inducarg
         </div>
         <div>
           <h1 className="text-4xl font-semibold text-sidebar-accent-foreground">
