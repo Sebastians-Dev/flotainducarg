@@ -24,7 +24,7 @@ function PanelLayout() {
     <div className="flex min-h-screen w-full flex-col md:flex-row">
       <aside className="flex w-full shrink-0 flex-col md:w-64 bg-sidebar text-sidebar-foreground">
         <div className="flex items-center gap-2 px-6 py-6 font-display text-lg font-semibold text-sidebar-accent-foreground">
-          <Truck className="h-6 w-6 text-sidebar-primary" /> FlotaControl
+          <Truck className="h-6 w-6 text-sidebar-primary" /> Flota Inducarg
         </div>
         <nav className="flex flex-wrap gap-1 px-3 md:block md:flex-1 md:space-y-1">
           {links.map((l) => (
